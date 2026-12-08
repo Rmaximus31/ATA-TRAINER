@@ -50,23 +50,49 @@
         <option value="all">Tous les ATA</option>
         <option value="20-50">ATA 20 à 50 – Technicien d'essai P30</option>
       </select>
+
       <div id="quizStart" class="quiz-start">
-        <p>Choisis ta difficulté :</p>
+        <p class="field-label">Options de défi :</p>
+        <div class="quiz-options">
+          <label class="option-toggle">
+            <input type="checkbox" id="optTimed">
+            <span><strong>Contre la montre</strong> <small>(8 s par question)</small></span>
+          </label>
+          <label class="option-toggle">
+            <input type="checkbox" id="optSuddenDeath">
+            <span><strong>Mort subite</strong> <small>(fin dès la 1ère erreur)</small></span>
+          </label>
+        </div>
+
+        <p class="field-label">Choisis ta difficulté :</p>
         <div class="level-buttons">
-          <button class="level" data-level="1"><strong>Niveau 1</strong><small>2 réponses possibles</small></button>
-          <button class="level" data-level="2"><strong>Niveau 2</strong><small>4 réponses possibles</small></button>
+          <button class="level" data-level="1">
+            <strong>Niveau 1</strong>
+            <small>2 réponses aléatoires</small>
+          </button>
+          <button class="level" data-level="2">
+            <strong>Niveau 2 – Ordre de grandeur</strong>
+            <small>4 réponses proches</small>
+          </button>
         </div>
       </div>
+
       <div id="quizGame" class="quiz-game hidden">
-        <div class="quiz-meta"><span id="questionCounter"></span><span id="score"></span></div>
+        <div class="quiz-meta">
+          <span id="questionCounter"></span>
+          <span id="timerDisplay" class="timer hidden"></span>
+          <span id="score"></span>
+        </div>
         <div class="progress"><div id="progressBar"></div></div>
+        <div id="timerBarWrap" class="timer-bar-wrap hidden"><div id="timerBar"></div></div>
         <h2 id="questionText"></h2>
         <div id="answerList" class="answer-list"></div>
         <div id="feedback" class="feedback hidden"></div>
         <button id="nextQuestion" class="primary hidden">Question suivante</button>
       </div>
+
       <div id="quizEnd" class="quiz-end hidden">
-        <h2>Quiz terminé !</h2>
+        <h2 id="endTitle">Quiz terminé !</h2>
         <p id="finalScore"></p>
         <button id="restartQuiz" class="primary">Recommencer</button>
       </div>
