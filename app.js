@@ -25,55 +25,88 @@ function renderLessons(){
 $('lessonScope').addEventListener('change',renderLessons);
 $('lessonSearch').addEventListener('input',renderLessons);
 
+function formatChapterTitle(chapter){
+  return chapter.fr && chapter.fr.toLowerCase() !== chapter.en.toLowerCase()
+    ? `${chapter.fr} (${chapter.en})`
+    : chapter.en;
+}
+
 function startQuiz(selectedLevel){
-  level=selectedLevel; current=0; points=0; answered=false;
-  const scope=$('quizScope').value;
-  const curated = window.ATA_QUESTIONS;
-  const available = scope==='20-50'
-    ? curated.filter(q=>Number(q.ata)>=20&&Number(q.ata)<=50)
-    : window.ATA_CHAPTERS.map(c => curated.find(q=>q.ata===c.number) || ({
-        ata:c.number,
-        question:`Quel est le numéro ATA de « ${c.en} » ?`,
-        explanation:`Le chapitre ATA ${c.number} correspond à « ${c.en} », soit « ${c.fr} ».`
-      }));
-  quizQuestions=[...available].sort(()=>Math.random()-.5);
-  $('quizStart').classList.add('hidden');$('quizEnd').classList.add('hidden');$('quizGame').classList.remove('hidden');
+  level = selectedLevel;
+  current = 0;
+  points = 0;
+  answered = false;
+
+  const scope = $('quizScope').value;
+  const pool = window.ATA_CHAPTERS.filter(c => inScope(c, scope));
+  const curatedMap = new Map((window.ATA_QUESTIONS || []).map(q => [q.ata, q]));
+
+  quizQuestions = pool.map(chapter => {
+    const extra = curatedMap.get(chapter.number);
+    const baseExplanation = `L'ATA ${chapter.number} correspond à « ${chapter.en} » (${chapter.fr}).`;
+    return {
+      ata: chapter.number,
+      question: `Quel est le titre correspondant au chapitre ATA ${chapter.number} ?`,
+      explanation: extra && extra.explanation ? `${baseExplanation} ${extra.explanation}` : baseExplanation
+    };
+  }).sort(() => Math.random() - 0.5);
+
+  $('quizStart').classList.add('hidden');
+  $('quizEnd').classList.add('hidden');
+  $('quizGame').classList.remove('hidden');
   showQuestion();
 }
+
 document.querySelectorAll('[data-level]').forEach(b=>b.addEventListener('click',()=>startQuiz(Number(b.dataset.level))));
+
 function showQuestion(){
   if(current>=quizQuestions.length){finishQuiz();return}
-  answered=false;
-  const q=quizQuestions[current], correct=window.ATA_CHAPTERS.find(c=>c.number===q.ata);
-  const count=level===1?2:4;
-  const distractors=window.ATA_CHAPTERS.filter(c=>c.number!==q.ata);
-  const options=[correct,...distractors.sort(()=>Math.random()-.5).slice(0,count-1)].sort(()=>Math.random()-.5);
-  $('questionCounter').textContent=`Question ${current+1} / ${quizQuestions.length}`;
-  $('score').textContent=`Score : ${points}`;
-  $('progressBar').style.width=`${current/quizQuestions.length*100}%`;
-  $('questionText').textContent=q.question;
-  $('answerList').innerHTML=options.map(o=>`<button class="answer" data-ata="${o.number}">ATA ${o.number} – ${o.en}</button>`).join('');
-  $('feedback').classList.add('hidden');$('nextQuestion').classList.add('hidden');
-  document.querySelectorAll('.answer').forEach(b=>b.addEventListener('click',()=>chooseAnswer(b,q,correct)));
+  answered = false;
+  const q = quizQuestions[current];
+  const correct = window.ATA_CHAPTERS.find(c => c.number === q.ata);
+  const count = level === 1 ? 2 : 4;
+  const distractors = window.ATA_CHAPTERS.filter(c => c.number !== q.ata);
+  const options = [correct, ...distractors.sort(() => Math.random() - 0.5).slice(0, count - 1)]
+    .sort(() => Math.random() - 0.5);
+
+  $('questionCounter').textContent = `Question ${current+1} / ${quizQuestions.length}`;
+  $('score').textContent = `Score : ${points}`;
+  $('progressBar').style.width = `${current/quizQuestions.length*100}%`;
+  $('questionText').textContent = q.question;
+  $('answerList').innerHTML = options.map(o =>
+    `<button class="answer" data-ata="${o.number}">${formatChapterTitle(o)}</button>`
+  ).join('');
+  $('feedback').classList.add('hidden');
+  $('nextQuestion').classList.add('hidden');
+  document.querySelectorAll('.answer').forEach(b => b.addEventListener('click', () => chooseAnswer(b, q, correct)));
 }
-function chooseAnswer(button,q,correct){
-  if(answered)return;answered=true;
-  const isCorrect=button.dataset.ata===q.ata;
-  if(isCorrect)points++;
-  document.querySelectorAll('.answer').forEach(b=>{
-    b.disabled=true;
-    if(b.dataset.ata===q.ata)b.classList.add('correct');
-    else if(b===button)b.classList.add('wrong');
+
+function chooseAnswer(button, q, correct){
+  if(answered) return;
+  answered = true;
+  const isCorrect = button.dataset.ata === q.ata;
+  if(isCorrect) points++;
+
+  document.querySelectorAll('.answer').forEach(b => {
+    b.disabled = true;
+    if(b.dataset.ata === q.ata) b.classList.add('correct');
+    else if(b === button) b.classList.add('wrong');
   });
-  $('score').textContent=`Score : ${points}`;
-  $('feedback').textContent=(isCorrect?'Bonne réponse ! ':'Pas tout à fait. La bonne réponse est ATA '+q.ata+' – '+correct.en+'. ')+q.explanation;
-  $('feedback').classList.remove('hidden');$('nextQuestion').classList.remove('hidden');
+
+  $('score').textContent = `Score : ${points}`;
+  $('feedback').textContent = (isCorrect ? 'Bonne réponse ! ' : `Pas tout à fait. La bonne réponse est ${formatChapterTitle(correct)}. `) + q.explanation;
+  $('feedback').classList.remove('hidden');
+  $('nextQuestion').classList.remove('hidden');
 }
-$('nextQuestion').addEventListener('click',()=>{current++;showQuestion()});
+
+$('nextQuestion').addEventListener('click', () => { current++; showQuestion(); });
+
 function finishQuiz(){
-  $('quizGame').classList.add('hidden');$('quizEnd').classList.remove('hidden');
-  $('finalScore').textContent=`Tu as obtenu ${points} bonne(s) réponse(s) sur ${quizQuestions.length}.`;
-  $('progressBar').style.width='100%';
+  $('quizGame').classList.add('hidden');
+  $('quizEnd').classList.remove('hidden');
+  $('finalScore').textContent = `Tu as obtenu ${points} bonne(s) réponse(s) sur ${quizQuestions.length}.`;
+  $('progressBar').style.width = '100%';
 }
-$('restartQuiz').addEventListener('click',()=>{$('quizEnd').classList.add('hidden');$('quizStart').classList.remove('hidden')});
-$('quizScope').addEventListener('change',()=>{$('quizGame').classList.add('hidden');$('quizEnd').classList.add('hidden');$('quizStart').classList.remove('hidden')});
+
+$('restartQuiz').addEventListener('click', () => { $('quizEnd').classList.add('hidden'); $('quizStart').classList.remove('hidden'); });
+$('quizScope').addEventListener('change', () => { $('quizGame').classList.add('hidden'); $('quizEnd').classList.add('hidden'); $('quizStart').classList.remove('hidden'); });
