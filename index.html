@@ -1,45 +1,80 @@
-
-<!DOCTYPE html>
+<!doctype html>
 <html lang="fr">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#152b45">
   <title>ATA TRAINER</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <header>
-    <h1>ATA TRAINER</h1>
-    <p>Entraînement aux systèmes aéronautiques</p>
+  <header class="topbar">
+    <div class="brand">ATA <span>TRAINER</span></div>
+    <div class="subtitle">Mémorisation des systèmes aéronautiques</div>
   </header>
 
   <main>
-    <section class="welcome">
-      <h2>Bienvenue dans ton espace d'entraînement</h2>
-      <p>Progresse à ton rythme, un ATA après l'autre.</p>
-      <button id="startButton">Commencer</button>
+    <section id="home" class="view active">
+      <button class="home-card" data-open="lessons">
+        <span class="card-icon">▤</span>
+        <span class="card-title">LEÇONS – LISTE DES ATA</span>
+        <span class="card-description">Consulter les chapitres, les traductions et les sous-systèmes.</span>
+        <span class="card-arrow">›</span>
+      </button>
+      <button class="home-card" data-open="quiz">
+        <span class="card-icon">▣</span>
+        <span class="card-title">QUIZ – IDENTIFICATION ATA</span>
+        <span class="card-description">Retrouver le numéro ATA correspondant à chaque système.</span>
+        <span class="card-arrow">›</span>
+      </button>
     </section>
 
-    <section class="stats">
-      <div class="stat">
-        <strong>0</strong>
-        <span>Questions répondues</span>
+    <section id="lessons" class="view">
+      <button class="back" data-open="home">← Accueil</button>
+      <h1>Leçons – Liste des ATA</h1>
+      <label class="field-label" for="lessonScope">Version</label>
+      <select id="lessonScope">
+        <option value="all">Tous les ATA</option>
+        <option value="20-50">ATA 20 à 50 – Technicien d'essai P30</option>
+      </select>
+      <input id="lessonSearch" type="search" placeholder="Rechercher un ATA ou un système…">
+      <div id="chapterList" class="chapter-list"></div>
+      <p class="note">Les sections et sous-systèmes peuvent varier selon le modèle d'avion et la documentation applicable. La liste détaillée est à compléter à partir de la documentation de référence de l'appareil.</p>
+    </section>
+
+    <section id="quiz" class="view">
+      <button class="back" data-open="home">← Accueil</button>
+      <h1>Quiz – Identification ATA</h1>
+      <label class="field-label" for="quizScope">Version</label>
+      <select id="quizScope">
+        <option value="all">Tous les ATA</option>
+        <option value="20-50">ATA 20 à 50 – Technicien d'essai P30</option>
+      </select>
+      <div id="quizStart" class="quiz-start">
+        <p>Choisis ta difficulté :</p>
+        <div class="level-buttons">
+          <button class="level" data-level="1"><strong>Niveau 1</strong><small>2 réponses possibles</small></button>
+          <button class="level" data-level="2"><strong>Niveau 2</strong><small>4 réponses possibles</small></button>
+        </div>
       </div>
-      <div class="stat">
-        <strong>0 %</strong>
-        <span>Bonnes réponses</span>
+      <div id="quizGame" class="quiz-game hidden">
+        <div class="quiz-meta"><span id="questionCounter"></span><span id="score"></span></div>
+        <div class="progress"><div id="progressBar"></div></div>
+        <h2 id="questionText"></h2>
+        <div id="answerList" class="answer-list"></div>
+        <div id="feedback" class="feedback hidden"></div>
+        <button id="nextQuestion" class="primary hidden">Question suivante</button>
       </div>
-      <div class="stat">
-        <strong>0</strong>
-        <span>ATA travaillés</span>
+      <div id="quizEnd" class="quiz-end hidden">
+        <h2>Quiz terminé !</h2>
+        <p id="finalScore"></p>
+        <button id="restartQuiz" class="primary">Recommencer</button>
       </div>
     </section>
   </main>
-
-  <footer>
-    <p>ATA TRAINER – Version de démarrage</p>
-  </footer>
-
+  <footer>ATA TRAINER · Outil personnel d'apprentissage</footer>
+  <script src="ata-data.js"></script>
+  <script src="questions.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
