@@ -23,3 +23,70 @@ select,input[type=search]{width:100%;padding:13px;border:1px solid var(--line);b
 .feedback{padding:13px;border-radius:8px;background:var(--pale);margin-top:15px;line-height:1.5;font-size:14px}.primary{background:var(--navy);color:white;border:0;border-radius:8px;padding:13px 18px;font-weight:700;margin-top:15px;cursor:pointer;width:100%}.hidden{display:none!important}
 footer{text-align:center;color:#8391a0;font-size:12px;padding:20px}
 @media(max-width:480px){.topbar{padding:22px 18px}.level-buttons{grid-template-columns:1fr}.home-card{min-height:120px}}
+
+/* Mise en page responsive et séparation des noms anglais/français */
+main{
+  width:calc(100% - 32px);
+  max-width:900px;
+  padding:0;
+}
+.chapter{
+  margin:12px 0;
+  border-radius:12px;
+  box-shadow:0 2px 8px rgba(21,43,69,.045);
+  transition:border-color .18s ease, box-shadow .18s ease, transform .18s ease;
+}
+.chapter summary{
+  min-width:0;
+  padding:16px;
+  gap:14px;
+}
+.chapter-number{
+  flex:0 0 auto;
+  padding:8px 10px;
+  font-size:14px;
+  letter-spacing:.2px;
+}
+.chapter-names{
+  min-width:0;
+  display:flex;
+  flex-wrap:wrap;
+  align-items:baseline;
+  column-gap:12px;
+  row-gap:4px;
+  line-height:1.4;
+}
+.chapter-en{
+  display:inline;
+  overflow-wrap:anywhere;
+}
+.chapter-fr{
+  display:inline-block;
+  margin-top:0;
+  line-height:1.45;
+  overflow-wrap:anywhere;
+}
+.chapter-body{padding:0 16px 16px}
+.chapter:focus-within{border-color:#8ba8c4;box-shadow:0 0 0 3px rgba(60,113,158,.12)}
+@media (hover:hover){
+  .chapter:hover{border-color:#b7c9da;box-shadow:0 5px 14px rgba(21,43,69,.08);transform:translateY(-1px)}
+}
+@media(max-width:600px){
+  .topbar{padding:20px 18px}
+  main{width:calc(100% - 24px);margin:18px auto}
+  h1{font-size:21px}
+  .chapter{margin:10px 0}
+  .chapter summary{padding:14px 12px;gap:10px}
+  .chapter-number{font-size:12px;padding:7px 8px}
+  .chapter-names{display:flex;flex-direction:column;align-items:flex-start;gap:3px}
+  .chapter-en{font-size:15px;line-height:1.35}
+  .chapter-fr{font-size:13px;line-height:1.35}
+  .chapter-body{padding:0 12px 12px}
+  .subsystem{line-height:1.45}
+}
+@media(max-width:360px){
+  .chapter summary{gap:8px}
+  .chapter-number{font-size:11px;padding:6px 7px}
+  .chapter-en{font-size:14px}
+  .chapter-fr{font-size:12px}
+}
